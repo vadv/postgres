@@ -25,6 +25,7 @@ typedef struct TupleItem{
 	HeapTuple  tuple;
 	Datum     *values;
 	bool      *nulls;
+	int        nkeys;  /* >=0: number of leading index attrs set (scan key); -1: full tuple */
 } TupleItem;
 
 
@@ -244,6 +245,7 @@ create_tuple_item(HeapTuple htup, TupleDesc tupdesc, ItemPointer ptr)
 {
 	int attributeIndex;
 	TupleItem* entry = palloc_object(TupleItem);
+	entry->nkeys = -1;
 	entry->values = palloc_array(Datum,tupdesc->natts);
 	entry->nulls  = palloc_array(bool, tupdesc->natts);
 	entry->tuple  = heap_copytuple(htup);
@@ -335,8 +337,15 @@ rbt_compare(TreeItem* a, TreeItem* b, IndexItem* index)
 {
 	TuplePointerItem* aKey = dlist_head_element(TuplePointerItem,node,&a->tuples);
 	TuplePointerItem* bKey = dlist_head_element(TuplePointerItem,node,&b->tuples);
-	
-	for (int keyIndex=0; keyIndex < index->nkeys; keyIndex++)
+	int               nkeys = index->nkeys;
+
+	/* A scan key is a partial TupleItem: only the scan-key attributes are set. */
+	if (aKey->tupleItem->nkeys >= 0 && aKey->tupleItem->nkeys < nkeys)
+		nkeys = aKey->tupleItem->nkeys;
+	if (bKey->tupleItem->nkeys >= 0 && bKey->tupleItem->nkeys < nkeys)
+		nkeys = bKey->tupleItem->nkeys;
+
+	for (int keyIndex=0; keyIndex < nkeys; keyIndex++)
 	{
 		int attributeIndex = index->attrNumbers[keyIndex] - 1;
 		int cmp;
@@ -684,6 +693,7 @@ temp_catalog_beginscan(Relation relation, int nkeys, ScanKey key)
 			attrValues[attrNumbers[c]-1] = key[c].sk_argument;
 
 		tempTuple.values = attrValues;
+		tempTuple.nkeys  = nkeys;
 
 		continuous = true;
 
@@ -706,6 +716,13 @@ temp_catalog_beginscan(Relation relation, int nkeys, ScanKey key)
 			endItem  = NULL;
 		}
 
+		/*
+		 * A scan key only carries the leading attrs it constrains.  If the
+		 * chosen index has more attrs, rbt_compare stops at the key length;
+		 * getnext must then not stop at the first mismatching tuple.
+		 */
+		if (indexEntry->nkeys > nkeys)
+			continuous = false;
 		pfree(attrValues);
 	}
 
