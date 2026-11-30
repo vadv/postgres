@@ -610,6 +610,79 @@ SELECT 'h%'::mvarchar SIMILAR TO 'h#%'::mvarchar ESCAPE '#' AS "true";
  t
 (1 row)
 
+-- Uncast SIMILAR TO patterns produce a text RHS.
+SELECT 'ABC'::mchar SIMILAR TO 'a%(b|c)' AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'ABC'::mvarchar SIMILAR TO 'a%(b|c)' AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'abc'::mchar NOT SIMILAR TO 'a' AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'abc'::mvarchar NOT SIMILAR TO 'a' AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'h%'::mchar SIMILAR TO 'h#%' ESCAPE '#' AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'h%'::mvarchar SIMILAR TO 'h#%' ESCAPE '#' AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'ABC'::mchar ~ '^a.c$'::text AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT 'ABC'::mvarchar ~ '^a.c$'::text AS "true";
+ true 
+------
+ t
+(1 row)
+
+SELECT NULL::mchar SIMILAR TO 'a%' AS "null";
+ null 
+------
+ 
+(1 row)
+
+SELECT NULL::mvarchar SIMILAR TO 'a%' AS "null";
+ null 
+------
+ 
+(1 row)
+
+SELECT 'abc'::mchar SIMILAR TO NULL::text AS "null";
+ null 
+------
+ 
+(1 row)
+
+SELECT 'abc'::mvarchar SIMILAR TO NULL::text AS "null";
+ null 
+------
+ 
+(1 row)
+
 -- index support
 SELECT * from ch where chcol like 'aB_d' order by chcol using &<;
               chcol               

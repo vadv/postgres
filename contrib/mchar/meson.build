@@ -22,6 +22,8 @@ contrib_targets += mchar
 
 install_data(
   'mchar.control',
+  'mchar--2.2.3.sql',
+  'mchar--2.2.2--2.2.3.sql',
   'mchar--2.2.2.sql',
   'mchar--2.0.1--2.1.sql',
   'mchar--2.0--2.1.sql',

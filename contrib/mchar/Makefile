@@ -1,7 +1,8 @@
 MODULE_big = mchar
 OBJS = mchar_io.o mchar_proc.o mchar_op.o mchar_recode.o mchar_like.o
 EXTENSION=mchar
-DATA = mchar--2.2.2.sql mchar--2.0.1--2.1.sql mchar--2.0--2.1.sql \
+DATA = mchar--2.2.3.sql mchar--2.2.2--2.2.3.sql \
+		mchar--2.2.2.sql mchar--2.0.1--2.1.sql mchar--2.0--2.1.sql \
 	    mchar--2.1.1--2.2.sql mchar--2.1--2.2.sql \
 		mchar--2.2--2.2.1.sql mchar--2.2.1-2.2.2.sql \
 		mchar--unpackaged--2.0.sql
